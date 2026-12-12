@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in | Udyamita</title><link rel="icon" href="/assets/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/app.css"></head><body>
+<header><div class="wrap"></div></header><main class="wrap" style="max-width:420px;padding-top:40px">
+<p id="pend" class="msg" hidden>Your account is waiting for approval from the core team. You will get access once approved.</p>
+<h1>Welcome back</h1><form id="f" class="card"><label>Full name (sign up only)<input name="name" maxlength="100"></label>
+<label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="8" required></label>
+<button value="in">Log in</button> <button class="alt" value="up" type="submit">Sign up</button><p id="m" role="status"></p></form></main>
+<script type="module">
+import {sb,$,nav,me} from '/assets/js/app.js';nav();
+if(new URLSearchParams(location.search).has('pending'))$('#pend').hidden=false;
+const p=await me();if(p&&p.role!=='pending')location.href='/dashboard/';
+$('#f').onsubmit=async x=>{x.preventDefault();const f=Object.fromEntries(new FormData(x.target)),up=x.submitter.value==='up',m=$('#m');
+ const r=up?await sb.auth.signUp({email:f.email,password:f.password,options:{data:{full_name:f.name},emailRedirectTo:location.origin+'/login.html'}})
+  :await sb.auth.signInWithPassword({email:f.email,password:f.password});
+ if(r.error)m.textContent=r.error.message;else if(up)m.textContent='Check your email to confirm, then log in.';else location.href='/dashboard/'};
+</script></body></html>

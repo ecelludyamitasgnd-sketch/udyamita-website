@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Udyamita | The Entrepreneurship Cell, SGND Khalsa College</title><link rel="icon" href="/assets/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css"></head><body>
+<header><div class="wrap"></div></header>
+<div class="hero"><div class="wrap"><p>The Entrepreneurship Cell, SGND Khalsa College</p><h1>Turn your idea into a startup.</h1>
+<a class="btn" href="#join">Join Udyamita</a> <a class="btn" href="#events" style="background:#fff">See events</a></div></div>
+<main class="wrap">
+<section id="events"><h2>Events</h2><div id="ev" class="grid"><p>Loading events…</p></div></section>
+<section><h2>EnVision Magazine</h2><div class="card"><h3>Vol 1, Issue 1 (2025-26)</h3><p>The flagship magazine of Udyamita. Link coming soon.</p></div></section>
+<section><h2>Project ArthSaathi</h2><div class="card"><p>Our own initiative under Udyamita. Details coming soon.</p></div></section>
+<section><h2>Udyamita Times</h2><div class="card"><p>Our Instagram story newspaper. Follow us for each new edition.</p></div></section>
+<section id="join"><h2>Join us</h2><form id="jf" class="card"><label>Name<input name="name" required maxlength="100"></label>
+<label>Email<input name="email" type="email" required maxlength="254"></label><label>Message<textarea name="message" maxlength="1000"></textarea></label>
+<button>Send request</button><p id="jm" role="status"></p></form></section></main>
+<script type="module">
+import {sb,h,fail,nav,$} from '/assets/js/app.js';nav();
+const ev=$('#ev'),{data,error}=await sb.from('events').select('*').eq('status','published').order('event_date');
+if(error)fail(ev,error);else if(!data.length)ev.replaceChildren(h('p',{textContent:'No events yet. Check back soon.'}));
+else ev.replaceChildren(...data.map(e=>h('div',{className:'card'},h('h3',{textContent:e.title}),
+ h('p',{textContent:new Date(e.event_date).toLocaleDateString('en-IN',{dateStyle:'long'})+(e.venue?' · '+e.venue:'')}),h('p',{textContent:e.description||''}))));
+$('#jf').onsubmit=async x=>{x.preventDefault();const f=Object.fromEntries(new FormData(x.target)),m=$('#jm');
+ const{error}=await sb.from('join_requests').insert(f);m.textContent=error?'Could not send. Try again.':'Thanks! We will contact you.';if(!error)x.target.reset()};
+</script></body></html>
