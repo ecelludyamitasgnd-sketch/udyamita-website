@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio | Udyamita</title><link rel="icon" href="/assets/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/app.css"></head><body>
+<header><div class="wrap"></div></header><main class="wrap"><h1>Content Studio</h1>
+<form id="f" class="card"><h2>New event</h2><input name="title" placeholder="Title" required maxlength="150"><input name="event_date" type="datetime-local" required>
+<input name="venue" placeholder="Venue" maxlength="150"><textarea name="description" placeholder="Description" maxlength="2000"></textarea>
+<select name="status"><option>draft</option><option>published</option></select><button>Save event</button><p id="m" role="status"></p></form>
+<section><h2>All events</h2><div id="l" class="card">Loading…</div></section></main>
+<script type="module">
+import {sb,$,h,fail,guard,nav} from '/assets/js/app.js';nav();
+const p=await guard(['core','editor']);
+async function load(){const r=await sb.from('events').select('*').order('event_date',{ascending:false});
+ if(r.error)return fail($('#l'),r.error);
+ $('#l').replaceChildren(...(r.data.length?r.data:[{title:'No events yet. Add one above.'}]).map(e=>h('div',{className:'row'},h('span',{textContent:e.title+(e.status?' ['+e.status+']':'')}),
+  e.id?h('button',{className:'alt',textContent:e.status==='published'?'Unpublish':'Publish',onclick:async()=>{await sb.from('events').update({status:e.status==='published'?'draft':'published'}).eq('id',e.id);load()}}):'')))}
+if(p){load();$('#f').onsubmit=async x=>{x.preventDefault();const f=Object.fromEntries(new FormData(x.target));f.event_date=new Date(f.event_date).toISOString();f.created_by=p.id;
+ const{error}=await sb.from('events').insert(f);$('#m').textContent=error?'Could not save: '+error.message:'Saved.';if(!error){x.target.reset();load()}}}
+</script></body></html>
