@@ -32,6 +32,10 @@ revoke all on public.directory from anon;grant select on public.directory to aut
 alter table profiles enable row level security;alter table events enable row level security;alter table tasks enable row level security;
 alter table content_calendar enable row level security;alter table budget enable row level security;alter table join_requests enable row level security;
 
+-- Table privileges complement the RLS policies below; RLS still filters the rows.
+grant select on public.events to anon,authenticated;
+grant insert (name,email,message) on public.join_requests to anon,authenticated;
+
 -- profiles: nobody can edit their own role. Only core updates.
 create policy p_sel on profiles for select to authenticated using(id=auth.uid() or my_role()='core');
 create policy p_upd on profiles for update to authenticated using(my_role()='core') with check(my_role()='core');

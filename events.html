@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Events | Udyamita</title>
+  <link rel="icon" href="/assets/img/logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<header><div class="wrap"></div></header>
+<main class="wrap">
+  <section>
+    <h1>Events</h1>
+    <p>Explore events from Udyamita, the Entrepreneurship Cell of SGND Khalsa College.</p>
+    <div id="events" class="grid" aria-live="polite">Loading events…</div>
+  </section>
+</main>
+<script type="module">
+import {sb, $, h, nav} from '/assets/js/app.js';
+nav();
+const list = $('#events');
+try {
+  const {data, error} = await sb.from('events').select('title,description,event_date,venue').eq('status', 'published').order('event_date');
+  if (error) throw error;
+  if (!data.length) {
+    list.textContent = 'No published events yet. Please check back soon.';
+  } else {
+    list.replaceChildren(...data.map(event => {
+      const date = new Date(event.event_date);
+      return h('article', {className: 'card'},
+        h('h2', {textContent: event.title}),
+        h('p', {textContent: Number.isNaN(date.getTime()) ? event.event_date : date.toLocaleString()}),
+        ...(event.venue ? [h('p', {textContent: event.venue})] : []),
+        ...(event.description ? [h('p', {textContent: event.description})] : []));
+    }));
+  }
+} catch {
+  list.textContent = 'Events could not be loaded. Please try again later.';
+}
+</script>
+</body>
+</html>

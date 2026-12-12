@@ -15,7 +15,7 @@ export async function guard(roles){const p=await me();
  return p}
 export async function nav(){const p=await me(),r=p?.role,hd=$('header .wrap');
  const L=(href,t)=>hd.append(h('a',{href,textContent:t}));
- hd.append(h('a',{href:'/',className:'logo'},h('img',{src:'/assets/img/logo.jpg',alt:'Udyamita, The Entrepreneurship Cell'})));L('/','Home');
+ hd.append(h('a',{href:'/',className:'logo'},h('img',{src:'/assets/img/logo.jpg',alt:'Udyamita, The Entrepreneurship Cell'})));L('/','Home');L('/events.html','Events');L('/join.html','Join us');
  if(['member','head','core','editor'].includes(r))L('/dashboard/','Dashboard');
  if(['core','editor'].includes(r))L('/studio/','Studio');
  if(r==='core')L('/admin/','Admin');
