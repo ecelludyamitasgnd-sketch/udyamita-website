@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | Udyamita</title><link rel="icon" href="/assets/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/app.css"></head><body>
+<header><div class="wrap"></div></header><main class="wrap"><h1 id="hi"></h1>
+<section><h2>My tasks</h2><div id="t" class="card">Loading…</div></section>
+<section><h2>Content calendar</h2><div id="c" class="card">Loading…</div></section>
+<section><h2>Team</h2><div id="d" class="card">Loading…</div></section></main>
+<script type="module">
+import {sb,$,h,fail,guard,nav} from '/assets/js/app.js';nav();
+const p=await guard(['member','head','core','editor']);if(p){$('#hi').textContent='Hi, '+(p.full_name||'there');
+const S=['pending','in_progress','done'];
+let r=await sb.from('tasks').select('*').eq('assigned_to',p.id).order('deadline');
+if(r.error)fail($('#t'),r.error);else $('#t').replaceChildren(...(r.data.length?r.data:[{title:'No tasks assigned.'}]).map(t=>h('div',{className:'row'},h('span',{textContent:t.title+(t.deadline?' (due '+t.deadline+')':'')}),
+ t.id?Object.assign(h('select',{onchange:async e=>{const{error}=await sb.rpc('set_task_status',{t:t.id,s:e.target.value});if(error)alert('Could not update')}},...S.map(s=>h('option',{value:s,textContent:s.replace('_',' '),selected:s===t.status}))),{}):'')));
+r=await sb.from('content_calendar').select('*').order('post_date');
+if(r.error)fail($('#c'),r.error);else $('#c').replaceChildren(...(r.data.length?r.data:[{topic:'Nothing planned yet.'}]).map(c=>h('div',{className:'row',textContent:(c.post_date?c.post_date+' · '+c.platform+' · ':'')+c.topic})));
+r=await sb.from('directory').select('*').order('full_name');
+if(r.error)fail($('#d'),r.error);else $('#d').replaceChildren(...r.data.map(u=>h('div',{className:'row',textContent:u.full_name+' · '+u.role+(u.department?' · '+u.department:'')})))}
+</script></body></html>
