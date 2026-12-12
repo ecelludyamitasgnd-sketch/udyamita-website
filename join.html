@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Join us | Udyamita</title>
+  <link rel="icon" href="/assets/img/logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<header><div class="wrap"></div></header>
+<main class="wrap">
+  <section style="max-width:600px">
+    <h1>Join us</h1>
+    <p>Interested in Udyamita? Send us a message and our team can get in touch.</p>
+    <form id="join" class="card">
+      <label>Name <input name="name" required maxlength="100" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Message <textarea name="message" maxlength="1000" rows="5"></textarea></label>
+      <button type="submit">Send request</button>
+      <p id="message" role="status"></p>
+    </form>
+  </section>
+</main>
+<script type="module">
+import {sb, $, nav} from '/assets/js/app.js';
+nav();
+const form = $('#join'), message = $('#message');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  values.name = values.name.trim();
+  values.email = values.email.trim();
+  values.message = values.message.trim();
+  if (!values.name || !values.email) {
+    message.textContent = 'Please enter your name and email.';
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  message.textContent = 'Sending…';
+  try {
+    const {error} = await sb.from('join_requests').insert(values);
+    if (error) throw error;
+    form.reset();
+    message.textContent = 'Thanks! Your request has been sent.';
+  } catch {
+    message.textContent = 'Could not send your request. Please try again later.';
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
